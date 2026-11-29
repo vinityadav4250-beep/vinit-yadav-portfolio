@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { animate, useInView, useReducedMotion } from 'framer-motion'
 
-export function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
+export function CountUp({ to, suffix = '', suffixClassName = '' }: { to: number; suffix?: string; suffixClassName?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true, margin: '-40px' })
   const reduce = useReducedMotion()
@@ -20,7 +20,7 @@ export function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   return (
     <span ref={ref} className="tabular-nums">
       {value}
-      {suffix}
+      <span className={suffixClassName}>{suffix}</span>
     </span>
   )
 }

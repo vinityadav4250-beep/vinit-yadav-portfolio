@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { FaLinkedinIn } from 'react-icons/fa6'
+import { FaGithub, FaLinkedinIn } from 'react-icons/fa6'
 import {
-  HiOutlineEnvelope,
   HiOutlineMapPin,
   HiOutlineClipboardDocument,
   HiOutlineCheck,
@@ -111,79 +110,106 @@ export function Contact() {
 
   return (
     <section id="contact" className="section overflow-hidden" aria-label="Contact">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[60%] bg-[radial-gradient(ellipse_60%_60%_at_50%_100%,rgba(124,58,237,0.18),transparent)]" aria-hidden />
+      {/* backdrop: grid, breathing glow, horizon line */}
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+        <div className="grid-bg absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_60%_55%_at_50%_35%,#000_20%,transparent_75%)]" />
+        <motion.div
+          className="absolute left-1/2 top-[18%] h-[55vh] w-[70vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,0.22),transparent)] blur-3xl"
+          animate={{ opacity: [0.6, 1, 0.6], scale: [0.95, 1.05, 0.95] }}
+          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <div className="absolute inset-x-0 bottom-[10%] h-[45%] bg-[radial-gradient(ellipse_55%_50%_at_50%_60%,rgba(34,211,238,0.08),transparent)]" />
+      </div>
+
       <div className="container-site">
-        <motion.div variants={stagger(0.1)} initial="hidden" whileInView="visible" viewport={viewportOnce} className="mx-auto mb-16 max-w-3xl text-center">
-          <motion.p variants={fadeUp} className="eyebrow mb-5 justify-center">
+        <motion.div variants={stagger(0.1)} initial="hidden" whileInView="visible" viewport={viewportOnce} className="mb-16 text-center md:mb-24">
+          <motion.p variants={fadeUp} className="eyebrow mb-8 justify-center">
             <span className="text-violet-400">06</span>
             <span className="h-px w-6 bg-white/15" aria-hidden />
             Contact
           </motion.p>
-          <h2 className="text-[2.4rem] font-semibold leading-[1.05] tracking-tightest sm:text-6xl">
+          <h2 className="mx-auto max-w-5xl text-[2.7rem] font-semibold leading-[0.98] tracking-tightest sm:text-7xl lg:text-[6.2rem]">
             <SplitText text="Have an Interesting Project in Mind?" highlight={['Interesting', 'Project']} />
           </h2>
-          <motion.p variants={fadeUp} className="mt-5 text-lg text-zinc-400">
+          <motion.p variants={fadeUp} className="mt-6 text-lg text-zinc-400 md:text-xl">
             Let&apos;s build something impactful together.
           </motion.p>
+
+          {/* oversized email CTA */}
+          <motion.div variants={fadeUp} className="mt-12 flex flex-col items-center gap-6">
+            <a
+              href={`mailto:${personalInfo.email}`}
+              data-cursor="Write"
+              className="group relative inline-block break-all font-display text-2xl font-medium tracking-tight text-zinc-50 sm:text-4xl md:text-5xl"
+            >
+              {personalInfo.email}
+              <span className="absolute -bottom-2 left-0 h-px w-full bg-white/20" aria-hidden />
+              <span className="absolute -bottom-2 left-0 h-[2px] w-full origin-right scale-x-0 transition-transform duration-700 ease-out group-hover:origin-left group-hover:scale-x-100" style={{ background: "var(--grad)" }} aria-hidden />
+            </a>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button href={`mailto:${personalInfo.email}`} external={false} magnetic={0.25} className="!px-6 !py-3">
+                <HiOutlinePaperAirplane className="h-4 w-4" aria-hidden /> Email me
+              </Button>
+              <Button variant="secondary" onClick={copyEmail} magnetic={0.25} ariaLabel="Copy email address" className="!px-6 !py-3">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={copied ? 'ok' : 'copy'}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    className="inline-flex items-center gap-2"
+                  >
+                    {copied ? <HiOutlineCheck className="h-4 w-4 text-emerald-300" aria-hidden /> : <HiOutlineClipboardDocument className="h-4 w-4" aria-hidden />}
+                    {copied ? 'Copied!' : 'Copy email'}
+                  </motion.span>
+                </AnimatePresence>
+              </Button>
+            </div>
+            <span className="sr-only" aria-live="polite">
+              {copied ? 'Email address copied to clipboard' : ''}
+            </span>
+          </motion.div>
         </motion.div>
 
-        <div className="grid gap-6 [&>*]:min-w-0 lg:grid-cols-[0.85fr_1.15fr]">
-          <motion.div variants={stagger(0.08)} initial="hidden" whileInView="visible" viewport={viewportOnce} className="flex flex-col gap-4">
-            <motion.div variants={fadeUp} className="panel p-6">
-              <p className="flex items-center gap-2 text-[13px] text-zinc-500">
-                <HiOutlineEnvelope aria-hidden /> Email
-              </p>
-              <p className="mt-2 break-all font-display text-lg text-zinc-50 sm:text-xl">{personalInfo.email}</p>
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button href={`mailto:${personalInfo.email}`} external={false} magnetic={0.15}>
-                  <HiOutlinePaperAirplane className="h-4 w-4" aria-hidden /> Email me
-                </Button>
-                <Button variant="secondary" onClick={copyEmail} magnetic={0.15} ariaLabel="Copy email address">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={copied ? 'ok' : 'copy'}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      className="inline-flex items-center gap-2"
-                    >
-                      {copied ? <HiOutlineCheck className="h-4 w-4 text-emerald-300" aria-hidden /> : <HiOutlineClipboardDocument className="h-4 w-4" aria-hidden />}
-                      {copied ? 'Copied!' : 'Copy email'}
-                    </motion.span>
-                  </AnimatePresence>
-                </Button>
-              </div>
-              <span className="sr-only" aria-live="polite">
-                {copied ? 'Email address copied to clipboard' : ''}
+        <div className="grid gap-12 [&>*]:min-w-0 lg:grid-cols-[0.8fr_1.2fr] lg:gap-10">
+          <motion.div variants={stagger(0.08)} initial="hidden" whileInView="visible" viewport={viewportOnce} className="flex flex-col lg:pr-8">
+            <motion.p variants={fadeUp} className="eyebrow mb-4">
+              Elsewhere
+            </motion.p>
+            {[
+              { label: 'LinkedIn', value: personalInfo.linkedinLabel, href: personalInfo.linkedin, Icon: FaLinkedinIn, external: true },
+              { label: 'GitHub', value: personalInfo.githubLabel, href: personalInfo.github, Icon: FaGithub, external: true },
+            ].map(({ label, value, href, Icon, external }) => (
+              <motion.a
+                key={label}
+                variants={fadeUp}
+                href={href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                className="group relative flex items-center gap-4 border-t border-white/[0.07] py-5"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 text-zinc-400 transition-colors duration-300 group-hover:border-white/25 group-hover:text-zinc-50">
+                  <Icon className="h-4 w-4" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-600">{label}</span>
+                  <span className="link-u block truncate text-zinc-100">{value}</span>
+                </span>
+                <HiArrowUpRight className="ml-auto h-5 w-5 shrink-0 text-zinc-600 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-100" aria-hidden />
+              </motion.a>
+            ))}
+            <motion.div variants={fadeUp} className="flex items-center gap-4 border-y border-white/[0.07] py-5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 text-violet-300">
+                <HiOutlineMapPin className="h-4 w-4" aria-hidden />
+              </span>
+              <span>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-600">Location</span>
+                <span className="block text-zinc-100">{personalInfo.location} · open to remote</span>
               </span>
             </motion.div>
-
-            <motion.a
-              variants={fadeUp}
-              href={personalInfo.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="panel group flex items-center gap-4 p-6 transition-colors hover:border-white/15"
-            >
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0a66c2]/15 text-[#4ea3e6]">
-                <FaLinkedinIn className="h-5 w-5" aria-hidden />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[13px] text-zinc-500">LinkedIn</p>
-                <p className="truncate text-zinc-100">{personalInfo.linkedinLabel}</p>
-              </div>
-              <HiArrowUpRight className="ml-auto h-5 w-5 shrink-0 text-zinc-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-zinc-100" aria-hidden />
-            </motion.a>
-
-            <motion.div variants={fadeUp} className="panel flex items-center gap-4 p-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/10 text-violet-300">
-                <HiOutlineMapPin className="h-5 w-5" aria-hidden />
-              </span>
-              <div>
-                <p className="text-[13px] text-zinc-500">Location</p>
-                <p className="text-zinc-100">{personalInfo.location} · open to remote</p>
-              </div>
-            </motion.div>
+            <motion.p variants={fadeUp} className="mt-8 hidden max-w-sm text-sm leading-relaxed text-zinc-500 lg:block">
+              Open to full-time and remote roles — senior .NET, backend and full-stack positions especially. I usually reply within a day.
+            </motion.p>
           </motion.div>
 
           <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewportOnce} className="panel-glass p-6 md:p-8">

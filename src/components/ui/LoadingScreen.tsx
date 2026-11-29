@@ -6,7 +6,8 @@ export function LoadingScreen() {
     <motion.div
       className="fixed inset-0 z-[100] flex items-center justify-center bg-ink-950"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.6, ease: EASE } }}
+      exit={{ clipPath: 'inset(0 0 100% 0)', transition: { duration: 0.9, ease: EASE } }}
+      style={{ clipPath: 'inset(0 0 0% 0)' }}
       role="status"
       aria-label="Loading portfolio"
     >

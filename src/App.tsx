@@ -3,6 +3,8 @@ import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { BackgroundEffects } from '@/components/layout/BackgroundEffects'
+import { ScrollProgress } from '@/components/layout/ScrollProgress'
+import { Cursor } from '@/components/layout/Cursor'
 import { LoadingScreen } from '@/components/ui/LoadingScreen'
 import { Hero, About, Impact, Stack, Experience, Projects, Certifications, Contact } from '@/components/sections'
 import { useSmoothScroll } from '@/hooks/useSmoothScroll'
@@ -13,8 +15,12 @@ function App() {
   useSmoothScroll()
 
   useEffect(() => {
+    // always open on the hero (so the intro plays) unless a #section deep link is given
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+    if (window.location.hash.length <= 1) window.scrollTo(0, 0)
+
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const t = setTimeout(() => setLoading(false), reduce ? 0 : 1100)
+    const t = setTimeout(() => setLoading(false), reduce ? 0 : 900)
     return () => clearTimeout(t)
   }, [])
 
@@ -38,6 +44,9 @@ function App() {
       <AnimatePresence>{loading && <LoadingScreen key="loader" />}</AnimatePresence>
 
       <BackgroundEffects />
+      <ScrollProgress />
+      <Cursor />
+      <div className="grain noise" aria-hidden />
       <Navbar />
 
       <main id="main" className="overflow-x-clip">

@@ -44,7 +44,6 @@ export function BackgroundEffects() {
       <div className="grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_30%,transparent_80%)]" />
       <div className="absolute -top-[30%] left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,0.20),transparent)] blur-2xl" />
       <div className="absolute -right-[15%] top-[35%] h-[50vh] w-[50vw] rounded-full bg-[radial-gradient(closest-side,rgba(34,211,238,0.07),transparent)] blur-2xl" />
-      <div className="noise absolute inset-0 opacity-[0.035] mix-blend-overlay" />
       <div
         ref={glowRef}
         className="absolute left-0 top-0 h-[600px] w-[600px] rounded-full opacity-0 transition-opacity duration-700 will-change-transform"

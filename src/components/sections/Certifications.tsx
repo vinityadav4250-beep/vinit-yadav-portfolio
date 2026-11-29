@@ -3,12 +3,9 @@ import { HiArrowUpRight, HiOutlineCheckBadge, HiOutlineAcademicCap } from 'react
 import { FaLinkedinIn, FaMicrosoft } from 'react-icons/fa6'
 import { certifications } from '@/data/portfolio'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { useSpotlight } from '@/hooks/useSpotlight'
-import { fadeUp, stagger, viewportOnce } from '@/utils/animations'
+import { EASE, viewportOnce } from '@/utils/animations'
 
 export function Certifications() {
-  const onMove = useSpotlight<HTMLAnchorElement>()
-
   return (
     <section id="certifications" className="section" aria-label="Certifications">
       <div className="container-site">
@@ -16,80 +13,98 @@ export function Certifications() {
           index="05"
           eyebrow="Certifications"
           title="Investing in AI, the Microsoft way."
+          highlight={['AI,']}
           description="Certificates and course badges from Microsoft, LinkedIn Learning and Microsoft Learn — covering generative AI, AI agents, Azure AI services and cloud architecture."
         />
 
-        <motion.ul variants={stagger(0.12)} initial="hidden" whileInView="visible" viewport={viewportOnce} className="grid gap-5 md:grid-cols-2">
-          {certifications.map((cert) => (
-            <motion.li key={cert.title} variants={fadeUp}>
+        <div className="mb-4 hidden grid-cols-[3rem_1.6fr_1fr_8rem_2.5rem] gap-6 px-2 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-600 md:grid">
+          <span>#</span>
+          <span>Credential</span>
+          <span>Issuer</span>
+          <span>Issued</span>
+          <span />
+        </div>
+
+        <ul className="border-t border-white/[0.07]">
+          {certifications.map((cert, i) => (
+            <motion.li
+              key={cert.title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={viewportOnce}
+              transition={{ duration: 0.8, ease: EASE, delay: i * 0.08 }}
+              className="border-b border-white/[0.07]"
+            >
               <a
                 href={cert.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                onMouseMove={onMove}
+                data-cursor="Open"
                 aria-label={`View ${cert.kind === 'Course badge' ? 'badge' : 'certificate'}: ${cert.title} by ${cert.issuer} (opens in a new tab)`}
-                className="spotlight panel group flex h-full flex-col overflow-hidden p-7 transition-transform duration-500 hover:-translate-y-1 md:p-8"
+                className="group relative grid grid-cols-[2.5rem_1fr_2.5rem] items-start gap-x-4 gap-y-2 px-2 py-7 md:grid-cols-[3rem_1.6fr_1fr_8rem_2.5rem] md:items-center md:gap-6 md:py-9"
               >
-                <div className="absolute inset-x-0 top-0 h-px opacity-60" style={{ background: 'var(--grad)' }} aria-hidden />
+                {/* hover wash */}
+                <span className="absolute inset-0 -z-10 origin-bottom scale-y-0 bg-gradient-to-r from-violet-500/[0.08] via-azure-500/[0.04] to-transparent transition-transform duration-500 ease-out group-hover:scale-y-100" aria-hidden />
 
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
-                      <FaMicrosoft className="h-4 w-4 text-zinc-200" aria-hidden />
-                    </span>
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04]">
-                      {cert.platform === 'LinkedIn Learning' ? (
-                        <FaLinkedinIn className="h-4 w-4 text-[#4ea3e6]" aria-hidden />
-                      ) : (
-                        <HiOutlineAcademicCap className="h-[18px] w-[18px] text-aqua-300" aria-hidden />
+                <span className="pt-1 font-mono text-xs text-zinc-600 transition-colors group-hover:text-violet-400 md:pt-0">{String(i + 1).padStart(2, '0')}</span>
+
+                <div className="min-w-0">
+                  <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-violet-400">
+                    <HiOutlineCheckBadge className="h-3.5 w-3.5 text-emerald-300" aria-hidden />
+                    {cert.kind}
+                  </p>
+                  <h3 className="font-display text-xl font-medium leading-snug tracking-tight text-zinc-100 transition-transform duration-500 group-hover:translate-x-1.5 md:text-[1.7rem]">
+                    {cert.title}
+                  </h3>
+                  {/* details slide open on hover (always open on touch) */}
+                  <div className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out md:grid-rows-[0fr] md:group-hover:grid-rows-[1fr] md:group-focus-visible:grid-rows-[1fr]">
+                    <div className="overflow-hidden">
+                      <ul className="flex flex-wrap gap-2 pt-4" aria-label="Skills covered">
+                        {cert.skills.map((s) => (
+                          <li key={s} className="chip">
+                            {s}
+                          </li>
+                        ))}
+                      </ul>
+                      {(cert.duration || cert.credentialId) && (
+                        <p className="mt-3 font-mono text-[10px] text-zinc-600">
+                          {cert.duration && <>Duration {cert.duration}</>}
+                          {cert.duration && cert.credentialId && ' · '}
+                          {cert.credentialId && <>Credential ID {cert.credentialId}</>}
+                        </p>
                       )}
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300">
-                    <HiOutlineCheckBadge className="h-3.5 w-3.5" aria-hidden />
-                    Completed
-                  </span>
-                </div>
-
-                <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.18em] text-violet-400">{cert.kind}</p>
-                <h3 className="mt-2 text-xl font-semibold leading-snug tracking-tight text-zinc-50 md:text-2xl">{cert.title}</h3>
-                <p className="mt-2 text-sm text-zinc-400">
-                  {cert.issuer} · {cert.platform}
-                </p>
-
-                <ul className="mt-6 flex flex-wrap gap-2" aria-label="Skills covered">
-                  {cert.skills.map((s) => (
-                    <li key={s} className="chip">
-                      {s}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-auto flex items-end justify-between gap-4 pt-8">
-                  <dl className="grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-[11px]">
-                    <div>
-                      <dt className="text-zinc-600">Issued</dt>
-                      <dd className="text-zinc-300">
-                        <time dateTime={cert.isoDate}>{cert.date}</time>
-                      </dd>
                     </div>
-                    {cert.duration && (
-                      <div>
-                        <dt className="text-zinc-600">Duration</dt>
-                        <dd className="text-zinc-300">{cert.duration}</dd>
-                      </div>
+                  </div>
+                </div>
+
+                <span className="col-start-3 row-start-1 flex h-10 w-10 items-center justify-center justify-self-end rounded-full border border-white/10 text-zinc-400 transition-all duration-500 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-zinc-50 group-hover:text-ink-950 md:col-start-5">
+                  <HiArrowUpRight className="h-4 w-4" aria-hidden />
+                </span>
+
+                <div className="col-start-2 flex items-center gap-2.5 text-sm text-zinc-400 md:col-start-3 md:row-start-1">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03]">
+                    {cert.platform === 'LinkedIn Learning' ? (
+                      <FaLinkedinIn className="h-3.5 w-3.5 text-[#4ea3e6]" aria-hidden />
+                    ) : (
+                      <HiOutlineAcademicCap className="h-4 w-4 text-aqua-300" aria-hidden />
                     )}
-                  </dl>
-                  <span className="inline-flex shrink-0 items-center gap-1 text-sm text-zinc-300 transition-colors group-hover:text-zinc-50">
-                    View
-                    <HiArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                  </span>
+                  <span className="leading-tight">
+                    <span className="flex items-center gap-1.5 text-zinc-200">
+                      <FaMicrosoft className="h-3 w-3 text-zinc-500" aria-hidden />
+                      {cert.issuer}
+                    </span>
+                    <span className="text-xs text-zinc-500">{cert.platform}</span>
                   </span>
                 </div>
-                {cert.credentialId && <p className="mt-4 truncate font-mono text-[10px] text-zinc-700">Credential ID {cert.credentialId}</p>}
+
+                <time dateTime={cert.isoDate} className="col-start-2 font-mono text-xs text-zinc-500 md:col-start-4 md:row-start-1">
+                  {cert.date}
+                </time>
               </a>
             </motion.li>
           ))}
-        </motion.ul>
+        </ul>
       </div>
     </section>
   )
