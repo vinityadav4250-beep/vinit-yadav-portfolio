@@ -1,70 +1,58 @@
-# Vinit Yadav — Portfolio
+# Vinit Yadav — 3D Portfolio
 
-Personal portfolio of **Vinit Yadav**, Full-Stack Software Engineer (.NET Core · C# · React).
-Live: https://vinit-yadav-portfolio.vercel.app
+.NET Full Stack Developer portfolio. React 18 + TypeScript, Vite, Tailwind CSS, Three.js
+(@react-three/fiber, drei), GSAP ScrollTrigger, Lenis and Lucide icons.
 
-## Stack
+## Run
 
-- React 18 + TypeScript, Vite 6
-- Tailwind CSS 3 (custom dark design tokens in `tailwind.config.js` and `src/index.css`)
-- Framer Motion 11 for reveals, split-text, magnetic buttons, timeline and parallax
-- Lenis for smooth scrolling (off for touch devices and `prefers-reduced-motion`)
-- react-icons
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # type-check + production build into dist/
+npm run preview
+npm run lint
+```
+
+## Edit content
+
+Everything visible comes from `src/data/portfolio.ts`: profile, availability badge, links, stats,
+skills, projects, experience and certifications. The resume is `public/resume/Vinit_Yadav_Resume.pdf`.
+Project photos are in `public/projects/` (illustrative Unsplash images).
+
+## Contact form
+
+Without configuration the form opens the visitor's email app with a pre-filled draft and says so.
+To send directly, copy `.env.example` to `.env.local` and fill in your EmailJS service, template and
+public key (template variables: `from_name`, `reply_to`, `subject`, `message`). On Vercel add the same
+three variables under Project Settings, then redeploy.
 
 ## Structure
 
 ```
 src/
-├── data/portfolio.ts          # ALL content: profile, metrics, stack, experience, projects, certifications
-├── components/
-│   ├── layout/                # Navbar, Footer, BackgroundEffects (grid, glow, cursor light)
-│   ├── sections/              # Hero, About, Impact, Stack, Experience, Projects, Certifications, Contact
-│   └── ui/                    # Button (magnetic), SplitText, SectionHeading, CountUp, LoadingScreen
-├── hooks/                     # useSmoothScroll, useScrollSpy, useSpotlight
-└── utils/                     # animation variants, scrollToSection
-public/
-├── resume/Vinit_Yadav_Resume.pdf   # served by every "Download Resume" button
-├── og-image.png                    # 1200×630 social preview
-├── projects/*.webp                 # illustrative project photos (Unsplash)
-├── robots.txt, sitemap.xml, favicon.svg
+  components/layout    Navbar, Footer, Loader
+  components/sections  Hero, About, Skills, Projects, Experience, Certifications, Contact
+  components/three     Scene, HeroObject, FloatingObjects, EnvironmentSetup, poster, error boundary
+  components/ui        Button, SectionHeading, SkillCard, ProjectCard, ProjectModal, ProjectPreview
+  hooks/  lib/  data/  styles/
 ```
 
-## Editing content
+## 3D performance
 
-Everything shown on the page comes from `src/data/portfolio.ts`.
+- Three.js loads in a separate chunk after the page; a static poster shows until it is ready, and
+  permanently if WebGL is unavailable.
+- Pixel ratio is capped at 2 (1.5 on phones), phones get less geometry and no contact shadow.
+- Rendering pauses when a canvas is off screen; reduced motion renders a still frame.
+- No external models or HDR files: geometry is procedural and lighting uses drei Lightformers.
 
-- **Add a certification:** append to `certifications` (title, issuer, date, skills, url).
-- **Update the resume:** replace `public/resume/Vinit_Yadav_Resume.pdf` (keep the file name), or run `copy-resume.bat`.
-- **Metrics:** only resume-backed numbers live in `metrics` — keep it that way.
+## Deploy
 
-## Contact form
+- Vercel: pushes to `main` deploy automatically (`vercel.json`).
+- GitHub Pages: `npm run deploy`.
 
-There is no backend. The form validates input and opens the visitor's email app with a pre-filled
-message (`mailto:`), plus "Copy email" and direct email/LinkedIn CTAs.
-
-## Scripts
-
-```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # type-check + production build to dist/
-npm run preview
-npm run lint
-```
-
-Deployed on Vercel (`vercel.json`); pushes to `main` redeploy automatically.
-
-> Note: if the project sits in a OneDrive folder and Vite fails with `EPERM … node_modules\.vite\deps`,
-> delete `node_modules/.vite` and start again.
+Note: if the folder is in OneDrive and Vite fails with `EPERM ... node_modules\.vite`, delete
+`node_modules/.vite` and start again.
 
 ## Image credits
 
-Project preview photos are illustrative stock images from [Unsplash](https://unsplash.com), used under the
-[Unsplash License](https://unsplash.com/license). The real systems are confidential.
-
-- CRM System Revamp — https://unsplash.com/photos/JKUTrJ4vK00
-- Life Insurance Management System — https://unsplash.com/photos/LOuffSFpWQI
-- Vehicle Insurance Management System — https://unsplash.com/photos/ZRns2R5azu0
-- DriveIQ AI — https://unsplash.com/photos/79hRh262lpY
-
-To swap a photo, replace the file in `public/projects/` (keep the name) or change `image` in `src/data/portfolio.ts`.
+Unsplash License: photos `JKUTrJ4vK00`, `LOuffSFpWQI`, `ZRns2R5azu0`, `79hRh262lpY` (unsplash.com/photos/<id>).

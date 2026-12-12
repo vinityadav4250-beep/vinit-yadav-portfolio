@@ -1,92 +1,98 @@
-import { motion } from 'framer-motion'
-import { about, personalInfo } from '@/data/portfolio'
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Check } from 'lucide-react'
+import { about, profile, stats } from '@/data/portfolio'
 import { SectionHeading } from '@/components/ui/SectionHeading'
-import { ScrollRevealText } from '@/components/ui/ScrollRevealText'
-import { EASE, fadeUp, stagger, viewportOnce } from '@/utils/animations'
+import { SceneBoundary } from '@/components/three/SceneBoundary'
+import { useInViewport } from '@/hooks/useInViewport'
+import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { useReveal } from '@/hooks/useReveal'
+import { useWebGL } from '@/hooks/useWebGL'
+import { gsap, prefersReducedMotion } from '@/lib/gsap'
 
-const facts: [string, string][] = [
-  ['Experience', `${personalInfo.yearsOfExperience}+ years`],
-  ['Company', personalInfo.company],
-  ['Based in', 'Noida, IN'],
-  ['Focus', '.NET + React'],
-]
+const FloatingObjects = lazy(() => import('@/components/three/FloatingObjects'))
 
 export function About() {
-  const [lead, ...rest] = about.paragraphs
+  const root = useRef<HTMLElement>(null)
+  const visual = useRef<HTMLDivElement>(null)
+  const webgl = useWebGL()
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  const near = useInViewport(visual, '300px')
+  const [load3d, setLoad3d] = useState(false)
+  useReveal(root)
+
+  // fetch the second canvas only when the section is close, and keep it mounted after that
+  useEffect(() => {
+    if (near) setLoad3d(true)
+  }, [near])
+
+  useLayoutEffect(() => {
+    if (prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+        const end = Number(el.dataset.count)
+        const n = { v: 0 }
+        gsap.to(n, {
+          v: end,
+          duration: 1.6,
+          ease: 'power2.out',
+          onUpdate: () => {
+            el.textContent = String(Math.round(n.v))
+          },
+          scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        })
+      })
+    }, root)
+    return () => ctx.revert()
+  }, [])
 
   return (
-    <section id="about" className="section" aria-label="About">
+    <section ref={root} id="about" aria-label="About" className="section">
       <div className="container-site">
-        <SectionHeading index="01" eyebrow="About" title="Engineer of the systems behind the screens." highlight={['systems']} />
+        <SectionHeading eyebrow="About me" title={about.heading} />
 
-        {/* lead statement — brightens word by word on scroll */}
-        <ScrollRevealText
-          text={lead}
-          className="max-w-5xl font-display text-[1.6rem] font-medium leading-[1.3] tracking-tight text-zinc-50 sm:text-3xl md:text-[2.5rem] md:leading-[1.25]"
-        />
-
-        {/* facts rail */}
-        <motion.dl
-          variants={stagger(0.08)}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewportOnce}
-          className="mt-16 grid grid-cols-2 border-y border-white/[0.07] md:mt-24 md:grid-cols-4"
-        >
-          {facts.map(([k, v], i) => (
-            <motion.div
-              key={k}
-              variants={fadeUp}
-              className={`py-6 md:px-6 md:py-8 ${i % 2 === 1 ? 'pl-6 md:pl-6' : ''} ${i > 0 ? 'md:border-l md:border-white/[0.07]' : 'md:pl-0'} ${i % 2 === 1 ? 'border-l border-white/[0.07]' : ''} ${i > 1 ? 'border-t border-white/[0.07] md:border-t-0' : ''}`}
-            >
-              <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-600">{k}</dt>
-              <dd className="mt-2 font-display text-xl text-zinc-100 md:text-2xl">{v}</dd>
-            </motion.div>
-          ))}
-        </motion.dl>
-
-        <div className="mt-16 grid gap-14 md:mt-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24 [&>*]:min-w-0">
-          <motion.div variants={stagger(0.12)} initial="hidden" whileInView="visible" viewport={viewportOnce} className="space-y-6 text-[17px] leading-[1.8] text-zinc-400 lg:sticky lg:top-28 lg:self-start">
-            <motion.p variants={fadeUp} className="eyebrow mb-2">
-              The journey
-            </motion.p>
-            {rest.map((p, i) => (
-              <motion.p key={i} variants={fadeUp}>
+        <div className="grid gap-12 lg:grid-cols-[1.25fr_0.75fr] lg:gap-16">
+          <div data-reveal-group className="space-y-5 text-[17px] leading-[1.8] text-slate-300">
+            {about.paragraphs.map((p) => (
+              <p key={p} data-reveal-item>
                 {p}
-              </motion.p>
+              </p>
             ))}
-          </motion.div>
-
-          <div>
-            <motion.p variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewportOnce} className="eyebrow mb-6">
-              What I focus on
-            </motion.p>
-            <ul aria-label="What I focus on">
-              {about.focus.map((f, i) => (
-                <motion.li
-                  key={f.title}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.7, ease: EASE, delay: i * 0.04 }}
-                  className="group relative grid grid-cols-[3rem_1fr] items-baseline gap-2 border-t border-white/[0.07] py-6 last:border-b"
-                >
-                  {/* hover wash */}
-                  <span className="absolute inset-0 -z-10 origin-left scale-x-0 bg-gradient-to-r from-violet-500/[0.07] to-transparent transition-transform duration-700 ease-out group-hover:scale-x-100" aria-hidden />
-                  <span className="font-mono text-xs text-zinc-600 transition-colors duration-300 group-hover:text-violet-400">
-                    {String(i + 1).padStart(2, '0')}
+            <ul data-reveal-item className="grid gap-3 pt-4 sm:grid-cols-2">
+              {about.strengths.map((s) => (
+                <li key={s} className="flex items-center gap-3 text-sm text-slate-200">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-500 to-blush-500">
+                    <Check size={13} className="text-white" aria-hidden />
                   </span>
-                  <div>
-                    <h3 className="font-display text-xl font-medium text-zinc-100 transition-transform duration-500 group-hover:translate-x-2 md:text-2xl">
-                      {f.title}
-                    </h3>
-                    <p className="mt-1.5 max-w-md text-sm leading-relaxed text-zinc-500 transition-colors duration-300 group-hover:text-zinc-400">{f.text}</p>
-                  </div>
-                </motion.li>
+                  {s}
+                </li>
               ))}
             </ul>
           </div>
+
+          <div ref={visual} className="relative hidden min-h-[24rem] lg:block">
+            <div className="absolute inset-6 rounded-full bg-[radial-gradient(closest-side,rgba(139,92,246,0.28),transparent)]" aria-hidden />
+            {desktop && webgl && load3d && (
+              <SceneBoundary>
+                <Suspense fallback={null}>
+                  <FloatingObjects />
+                </Suspense>
+              </SceneBoundary>
+            )}
+          </div>
         </div>
+
+        <ul data-reveal-group className="mt-16 grid grid-cols-2 gap-3 md:grid-cols-5">
+          {stats.map((s, i) => (
+            <li key={s.label} data-reveal-item className={`card p-5 ${i === 0 ? 'col-span-2 md:col-span-1' : ''}`}>
+              <span className="font-display text-5xl font-semibold tracking-tightest text-white">
+                <span data-count={s.value}>{s.value}</span>
+                <span className="text-gradient">{s.suffix}</span>
+              </span>
+              <span className="mt-3 block text-[13px] leading-relaxed text-slate-400">{s.label}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-center font-mono text-[11px] text-slate-600">Figures from my resume, {profile.company}</p>
       </div>
     </section>
   )

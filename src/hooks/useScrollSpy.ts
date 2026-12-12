@@ -1,28 +1,17 @@
 import { useEffect, useState } from 'react'
 
-/** Returns the id of the section currently occupying the upper-middle of the viewport. */
-export function useScrollSpy(sectionIds: string[]) {
-  const [active, setActive] = useState<string>('')
-
+export function useScrollSpy(ids: string[]) {
+  const [active, setActive] = useState(ids[0])
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setActive(entry.target.id)
-        })
-      },
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' },
     )
-
-    sectionIds.forEach((id) => {
+    ids.forEach((id) => {
       const el = document.getElementById(id)
-      if (el) observer.observe(el)
+      if (el) io.observe(el)
     })
-    const hero = document.getElementById('home')
-    if (hero) observer.observe(hero)
-
-    return () => observer.disconnect()
-  }, [sectionIds])
-
+    return () => io.disconnect()
+  }, [ids])
   return active
 }

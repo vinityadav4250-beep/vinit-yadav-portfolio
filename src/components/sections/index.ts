@@ -1,8 +1,0 @@
-export { Hero } from './Hero'
-export { About } from './About'
-export { Impact } from './Impact'
-export { Stack } from './Stack'
-export { Experience } from './Experience'
-export { Projects } from './Projects'
-export { Certifications } from './Certifications'
-export { Contact } from './Contact'

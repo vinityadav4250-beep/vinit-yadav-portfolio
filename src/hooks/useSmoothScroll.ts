@@ -1,27 +1,23 @@
 import { useEffect } from 'react'
 import Lenis from 'lenis'
-import { registerLenis } from '@/utils/scrollTo'
+import { gsap, ScrollTrigger, prefersReducedMotion } from '@/lib/gsap'
+import { setLenis } from '@/lib/scroll'
 
-/** Lenis smooth scrolling — disabled for reduced motion and touch-first devices. */
+/** Lenis smooth scrolling kept in sync with ScrollTrigger. Off for touch and reduced motion. */
 export function useSmoothScroll() {
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const coarse = window.matchMedia('(pointer: coarse)').matches
-    if (reduce || coarse) return
+    if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) return
 
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true })
-    registerLenis(lenis)
-
-    let frame = 0
-    const raf = (time: number) => {
-      lenis.raf(time)
-      frame = requestAnimationFrame(raf)
-    }
-    frame = requestAnimationFrame(raf)
+    const lenis = new Lenis({ duration: 1.1 })
+    setLenis(lenis)
+    lenis.on('scroll', ScrollTrigger.update)
+    const tick = (time: number) => lenis.raf(time * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
 
     return () => {
-      cancelAnimationFrame(frame)
-      registerLenis(null)
+      gsap.ticker.remove(tick)
+      setLenis(null)
       lenis.destroy()
     }
   }, [])

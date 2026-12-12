@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --grad: linear-gradient(100deg, #a78bfa 0%, #60a5fa 38%, #ff66ae 70%, #ff9a4d 100%);
+  }
+  html {
+    scroll-padding-top: 90px;
+    -webkit-text-size-adjust: 100%;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  body {
+    @apply bg-navy-950 font-sans text-slate-300 antialiased;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-white;
+  }
+  ::selection {
+    background: rgba(255, 102, 174, 0.35);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #ff9a4d;
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-6 lg:px-8;
+  }
+  .section {
+    @apply relative py-24 md:py-32;
+  }
+  .text-gradient {
+    background-image: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass {
+    @apply border border-white/10 bg-white/[0.05] backdrop-blur-xl;
+  }
+  .card {
+    @apply relative rounded-3xl border border-white/10 bg-navy-900/70 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.9)];
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-[11px] text-slate-200;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] uppercase tracking-[0.24em] text-slate-400;
+  }
+  .field {
+    @apply w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-white placeholder:text-slate-500 transition-colors focus:border-violet-400/70 focus:outline-none;
+  }
+}
+
+/* native dialog used by the project details modal */
+dialog::backdrop {
+  background: rgba(3, 4, 16, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
